@@ -206,7 +206,14 @@ export function MskProvider({ children }: { children: ReactNode }) {
   /* ---- Barramento popup ↔ painel ---- */
   useEffect(() => {
     const bus = createBus((e) => {
-      if (e.type === "active-project") setActiveId(e.projectId);
+      if (e.type === "active-project") {
+        if (e.project) {
+          setProjects(ProjectService.upsertLocal(e.project));
+          setActiveId(e.project.id);
+        } else {
+          setActiveId(e.projectId);
+        }
+      }
       if (e.type === "run-update") {
         setRuns((prev) => [e.run, ...prev.filter((r) => r.id !== e.run.id)]);
         if (e.run.status === "done") setPreviewStatus("update-available");
