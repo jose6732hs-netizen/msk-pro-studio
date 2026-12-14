@@ -258,7 +258,7 @@ export function saveLocal(key: string, value: unknown) {
 /* ------------------------------------------------------------------ */
 
 export type MskBusEvent =
-  | { type: "active-project"; projectId: string | null }
+  | { type: "active-project"; projectId: string | null; project?: MskProject }
   | { type: "run-update"; run: MskRun }
   | { type: "message"; message: MskMessage }
   | { type: "session"; session: MskSession };
@@ -274,7 +274,14 @@ export function createBus(onEvent: (e: MskBusEvent) => void) {
   } catch {
     channel = null;
   }
+  const allowedParentOrigins = new Set([
+    "https://devionsiri.com",
+    "https://www.devionsiri.com",
+    "https://msksystem.online",
+    "https://ask-me-anything-070.lovable.app",
+  ]);
   const onWindowMessage = (ev: MessageEvent) => {
+    if (ev.source !== window.parent || !allowedParentOrigins.has(ev.origin)) return;
     const data = ev.data as { source?: string; payload?: MskBusEvent } | undefined;
     if (data && data.source === "msk-extension" && data.payload) onEvent(data.payload);
   };
